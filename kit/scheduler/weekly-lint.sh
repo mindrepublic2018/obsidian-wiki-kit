@@ -56,6 +56,9 @@ if ! grep -q "lint-$TODAY" "$VAULT/index-general.md" 2>/dev/null; then
 fi
 printf '## [%s] lint | 주간 자동 헬스체크 — %s\n' "$TODAY" "$REPORT_REL" >> "$VAULT/log.md"
 
-command -v osascript >/dev/null 2>&1 && osascript -e "display notification \"${SUMMARY:-리포트 저장됨}\" with title \"옵시디언 위키 주간 헬스체크\"" >/dev/null 2>&1
+# 알림 문구는 AppleScript 코드에 끼워 넣지 않고 인자(argv)로 넘긴다 (리포트 내용이 코드로 실행되지 않게)
+command -v osascript >/dev/null 2>&1 && osascript \
+  -e 'on run argv' -e 'display notification (item 1 of argv) with title "옵시디언 위키 주간 헬스체크"' -e 'end run' \
+  -- "${SUMMARY:-리포트 저장됨}" >/dev/null 2>&1
 say "완료: $REPORT"
 exit 0
